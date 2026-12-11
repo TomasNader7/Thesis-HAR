@@ -1,16 +1,16 @@
 Model,Dataset,% WALKING,% SITTING,% STANDING
 SGD,HAPT Train,30.71,39.06,30.23
-SGD,WISDM Naive,4.26,95.74,0.0
-SGD,WISDM Z-score,35.34,34.35,30.31
+SGD,WISDM Naive,5.01,94.99,0.0
+SGD,WISDM Z-score,34.34,35.61,30.04
 SVM,HAPT Train,30.71,33.9,35.39
-SVM,WISDM Naive,2.7,82.62,14.68
-SVM,WISDM Z-score,30.68,34.03,35.28
+SVM,WISDM Naive,3.32,71.76,24.92
+SVM,WISDM Z-score,32.12,34.37,33.51
 Random Forest,HAPT Train,30.71,35.02,34.27
-Random Forest,WISDM Naive,10.87,65.15,23.99
-Random Forest,WISDM Z-score,34.43,35.13,30.44
+Random Forest,WISDM Naive,7.19,67.59,25.22
+Random Forest,WISDM Z-score,32.96,35.72,31.31
 Gradient Boosting,HAPT Train,30.71,32.62,36.67
-Gradient Boosting,WISDM Naive,2.95,90.51,6.54
-Gradient Boosting,WISDM Z-score,34.83,34.86,30.31
+Gradient Boosting,WISDM Naive,3.42,80.83,15.75
+Gradient Boosting,WISDM Z-score,33.45,35.31,31.24
 XGBoost,HAPT Train,30.71,32.2,37.09
-XGBoost,WISDM Naive,1.07,67.66,31.28
-XGBoost,WISDM Z-score,34.31,29.62,36.07
+XGBoost,WISDM Naive,1.51,64.62,33.87
+XGBoost,WISDM Z-score,34.37,27.49,38.15

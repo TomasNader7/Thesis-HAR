@@ -1,2 +1,2 @@
 Train accuracy: 0.9558
-Test accuracy : 0.3536
+Test accuracy : 0.3617

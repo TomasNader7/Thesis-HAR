@@ -1,16 +1,16 @@
 Model,Dataset,Confidence
 SGD,HAPT Train,0.9105
-SGD,WISDM Naive,0.9563
-SGD,WISDM Z-score,0.9779
+SGD,WISDM Naive,0.9661
+SGD,WISDM Z-score,0.9761
 SVM,HAPT Train,0.9142
-SVM,WISDM Naive,0.8044
-SVM,WISDM Z-score,0.8349
+SVM,WISDM Naive,0.8139
+SVM,WISDM Z-score,0.841
 Random Forest,HAPT Train,0.9122
-Random Forest,WISDM Naive,0.6392
-Random Forest,WISDM Z-score,0.7911
+Random Forest,WISDM Naive,0.6644
+Random Forest,WISDM Z-score,0.7998
 Gradient Boosting,HAPT Train,0.8652
-Gradient Boosting,WISDM Naive,0.6906
-Gradient Boosting,WISDM Z-score,0.7451
+Gradient Boosting,WISDM Naive,0.6884
+Gradient Boosting,WISDM Z-score,0.7784
 XGBoost,HAPT Train,0.8484
-XGBoost,WISDM Naive,0.6217
-XGBoost,WISDM Z-score,0.6923
+XGBoost,WISDM Naive,0.6355
+XGBoost,WISDM Z-score,0.6865

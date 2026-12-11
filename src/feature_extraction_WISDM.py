@@ -109,26 +109,70 @@ def load_wisdm_data(raw_folder_path, phone_only=True, accel_only=True):
 
 
 # ============================================================================
-# STEP 2: SEGMENT INTO WINDOWS
+# STEP 2: RESAMPLE TO A TRUE 20 Hz, THEN SEGMENT INTO WINDOWS
 # ============================================================================
+TARGET_HZ = 20.0
+# Timestamps in the raw WISDM files are in nanoseconds.
+NS_PER_S = 1e9
+# Low-pass cutoff used before downsampling (Hz). Below the new Nyquist (10 Hz),
+# comparable to the anti-aliasing filter used for HAPT (scipy resample_poly).
+ANTIALIAS_CUTOFF_HZ = 9.0
+
+
+def resample_recording_to_20hz(timestamps_ns, xyz):
+    """
+    Resample one continuous recording (one subject, one activity) to an even 20 Hz grid.
+
+    The raw WISDM phone rate is not fixed: Android treats 20 Hz as a suggestion, and many
+    recordings run near 30 or 50 Hz. Taking 128 consecutive rows therefore spans 2.56 s to
+    6.4 s depending on the recording. Here the time axis is rebuilt from the timestamps so
+    that 128 samples always span 6.4 s.
+
+    Steps: (1) sort by time and drop repeated timestamps, (2) interpolate onto an evenly
+    spaced grid at the recording's own native rate, (3) if the native rate is above 20 Hz,
+    low-pass filter at ANTIALIAS_CUTOFF_HZ to avoid aliasing, (4) interpolate onto a 20 Hz grid.
+
+    Returns (resampled_xyz, native_hz).
+    """
+    t = (timestamps_ns - timestamps_ns[0]) / NS_PER_S
+    order = np.argsort(t, kind="stable")
+    t, xyz = t[order], xyz[order]
+    keep = np.concatenate(([True], np.diff(t) > 0))   # drop duplicate/non-increasing timestamps
+    t, xyz = t[keep], xyz[keep]
+
+    native_hz = (len(t) - 1) / (t[-1] - t[0])
+    t_native = np.arange(t[0], t[-1], 1.0 / native_hz)
+    uniform = np.column_stack([np.interp(t_native, t, xyz[:, k]) for k in range(3)])
+
+    if native_hz > TARGET_HZ * 1.05:
+        sos = signal.butter(4, ANTIALIAS_CUTOFF_HZ, btype="low", fs=native_hz, output="sos")
+        uniform = signal.sosfiltfilt(sos, uniform, axis=0)
+
+    t_target = np.arange(t_native[0], t_native[-1], 1.0 / TARGET_HZ)
+    out = np.column_stack([np.interp(t_target, t_native, uniform[:, k]) for k in range(3)])
+    return out, native_hz
+
+
 def segment_data_into_windows(df, window_size=128, overlap=0.5):
-    print("Step 2: Segmenting data into windows...")
-    print(f"  Window size: {window_size} samples @ 20Hz = {window_size/20:.1f} seconds")
+    print("Step 2: Resampling each recording to 20 Hz and segmenting into windows...")
+    print(f"  Window size: {window_size} samples @ {TARGET_HZ:.0f}Hz = {window_size/TARGET_HZ:.1f} seconds")
 
     # Calculate how many samples to skip between windows
     step_size = int(window_size * (1 - overlap))
 
     windows = []
+    native_rates = []
 
     # Group data by user to keep their data separate
     for user_id, user_group in df.groupby('user_id'):
         for activity, activity_group in user_group.groupby('activity'):
 
-            # Extract only the sensor axes (X, Y, Z columns)
-            activity_group = activity_group.sort_values('timestamp').reset_index(drop=True)
+            # One subject + one activity = one continuous ~3 minute recording
+            timestamps = activity_group['timestamp'].values.astype(np.float64)
+            sensor_data = activity_group[['x', 'y', 'z']].values.astype(np.float64)
 
-            # Extract only the sensor axes (X, Y, Z columns)
-            sensor_data = activity_group[['x', 'y', 'z']].values
+            sensor_data, native_hz = resample_recording_to_20hz(timestamps, sensor_data)
+            native_rates.append(native_hz)
 
             # Slide a window across the data
             for start_idx in range(0, len(sensor_data) - window_size + 1, step_size):
@@ -141,12 +185,15 @@ def segment_data_into_windows(df, window_size=128, overlap=0.5):
                     'window': window,
                     'activity': activity,
                     'activity_uci': UCI_ACTIVITY_MAPPING[activity],
-                    'user_id': user_id
+                    'user_id': user_id,
+                    'native_hz': native_hz
                 })
 
-
+    rates = np.array(native_rates)
+    print(f"  Recordings resampled: {len(rates)} (native rate: min {rates.min():.1f}, "
+          f"median {np.median(rates):.1f}, max {rates.max():.1f} Hz)")
     print(f"  Created {len(windows):,} windows")
-    print(f"  Step size: {step_size} samples ({overlap*100:.0f}% overlap)\n")    
+    print(f"  Step size: {step_size} samples ({overlap*100:.0f}% overlap)\n")
     return windows
 
             

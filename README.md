@@ -57,8 +57,10 @@ your current working directory either way.
    ```
    HAPT's raw accelerometer data (50Hz) is resampled to 20Hz per labelled
    segment (`scipy.signal.resample_poly`, 2/5, anti-aliased) before windowing,
-   so a 128-sample window spans the same 6.4s as WISDM. This yields 1,879 HAPT
-   windows (down from 5,502 at native 50Hz).
+   so a 128-sample window spans 6.4s. WISDM's rate is only nominally 20Hz (recordings run near 20, 30 or 50Hz), so
+   every WISDM recording is also resampled to an even 20Hz grid from its timestamps (linear interpolation,
+   9Hz low-pass first when the native rate is above 20Hz), giving 6.4s windows in both datasets. This yields
+   1,879 HAPT windows (down from 5,502 at native 50Hz) and 8,415 WISDM windows for the three shared classes.
 2. **Filtering + initial distribution-shift check** -- filter both datasets
    to the shared activity classes (3-class: WALKING/SITTING/STANDING, or
    6-class) and run an initial Kolmogorov-Smirnov test on raw features.

@@ -1,6 +1,6 @@
 Phase: phase1
 HAPT train accuracy: 0.8877
-WISDM test accuracy: 0.3372
+WISDM test accuracy: 0.3468
 Train shape: (1879, 61)
-Test shape : (12470, 61)
-WISDM label counts after remap: {1: 4289, 2: 4051, 3: 4130}
+Test shape : (8415, 61)
+WISDM label counts after remap: {1: 2805, 2: 2805, 3: 2805}

@@ -1,9 +1,9 @@
               precision    recall  f1-score   support
 
-     WALKING     1.0000    0.3159    0.4802      4289
-     SITTING     0.4628    0.9282    0.6177      4051
-    STANDING     0.5707    0.4133    0.4794      4130
+     WALKING     1.0000    0.2157    0.3548      2805
+     SITTING     0.4409    0.8941    0.5906      2805
+    STANDING     0.5325    0.4029    0.4587      2805
 
-    accuracy                         0.5471     12470
-   macro avg     0.6778    0.5525    0.5257     12470
-weighted avg     0.6833    0.5471    0.5246     12470
+    accuracy                         0.5042      8415
+   macro avg     0.6578    0.5042    0.4680      8415
+weighted avg     0.6578    0.5042    0.4680      8415
